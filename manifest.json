@@ -1,0 +1,35 @@
+{
+  "name": "My ToDo - 学校と予定のタスク管理",
+  "short_name": "My ToDo",
+  "description": "宿題、提出物、予定を端末内で管理できるオフライン対応ToDoアプリ",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#f6f8fc",
+  "theme_color": "#246bfe",
+  "lang": "ja",
+  "categories": ["productivity", "education"],
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "ToDo一覧",
+      "short_name": "一覧",
+      "url": "./"
+    }
+  ]
+}

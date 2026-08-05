@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-labelledby="title desc">
+  <title id="title">My ToDo アイコン</title>
+  <desc id="desc">青い背景に白いチェックマーク</desc>
+  <rect width="512" height="512" rx="116" fill="#246bfe"/>
+  <rect x="116" y="104" width="280" height="304" rx="64" fill="#fff"/>
+  <rect x="168" y="166" width="176" height="20" rx="10" fill="#b9ceff"/>
+  <rect x="168" y="220" width="116" height="20" rx="10" fill="#dce7ff"/>
+  <path d="M175 305l48 48 114-126" fill="none" stroke="#246bfe" stroke-width="34" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

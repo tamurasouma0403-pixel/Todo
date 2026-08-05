@@ -1,0 +1,341 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="description" content="宿題、提出物、予定を端末内で安全に管理できる、オフライン対応のToDoアプリです。">
+  <meta name="theme-color" content="#f6f8fc">
+  <meta name="color-scheme" content="light dark">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="My ToDo">
+  <meta name="format-detection" content="telephone=no">
+  <title>My ToDo</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="apple-touch-icon" href="icon.svg">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css?v=3">
+</head>
+<body>
+  <a class="skip-link" href="#main-content">メインコンテンツへ移動</a>
+
+  <div class="app-shell">
+    <header class="topbar">
+      <div>
+        <p class="eyebrow" id="today-label"></p>
+        <h1>My ToDo</h1>
+      </div>
+      <button class="icon-button" id="header-theme-button" type="button" aria-label="テーマを切り替える" title="テーマを切り替える">
+        <span aria-hidden="true" id="header-theme-icon">☾</span>
+      </button>
+    </header>
+
+    <main id="main-content">
+      <section id="tasks-view" aria-labelledby="view-title">
+        <div class="stats-grid" aria-label="ToDoの集計">
+          <button class="stat-card stat-open" type="button" data-stat-filter="incomplete">
+            <span class="stat-icon" aria-hidden="true">○</span>
+            <strong id="stat-incomplete">0</strong>
+            <span>未完了</span>
+          </button>
+          <button class="stat-card stat-today" type="button" data-stat-filter="today">
+            <span class="stat-icon" aria-hidden="true">◎</span>
+            <strong id="stat-today">0</strong>
+            <span>今日締切</span>
+          </button>
+          <button class="stat-card stat-overdue" type="button" data-stat-filter="overdue">
+            <span class="stat-icon" aria-hidden="true">!</span>
+            <strong id="stat-overdue">0</strong>
+            <span>期限切れ</span>
+          </button>
+          <button class="stat-card stat-done" type="button" data-stat-filter="completed">
+            <span class="stat-icon" aria-hidden="true">✓</span>
+            <strong id="stat-completed">0</strong>
+            <span>完了済み</span>
+          </button>
+        </div>
+
+        <section class="task-panel" aria-label="ToDo一覧と絞り込み">
+          <div class="section-heading">
+            <div>
+              <p class="section-kicker" id="view-kicker">TASKS</p>
+              <h2 id="view-title">すべてのToDo</h2>
+            </div>
+            <span class="result-count" id="result-count" aria-live="polite">0件</span>
+          </div>
+
+          <div class="search-wrap">
+            <span class="search-icon" aria-hidden="true">⌕</span>
+            <label class="sr-only" for="search-input">タイトルと詳細メモを検索</label>
+            <input id="search-input" type="search" enterkeyhint="search" placeholder="タイトル・メモを検索" autocomplete="off">
+            <button class="clear-search" id="clear-search-button" type="button" aria-label="検索文字を消去" hidden>×</button>
+          </div>
+
+          <div class="filter-scroll" role="group" aria-label="期限と完了状態で絞り込む">
+            <button class="filter-chip is-active" type="button" data-filter="all" aria-pressed="true">すべて</button>
+            <button class="filter-chip" type="button" data-filter="today" aria-pressed="false">今日</button>
+            <button class="filter-chip" type="button" data-filter="tomorrow" aria-pressed="false">明日</button>
+            <button class="filter-chip" type="button" data-filter="week" aria-pressed="false">今週</button>
+            <button class="filter-chip" type="button" data-filter="overdue" aria-pressed="false">期限切れ</button>
+            <button class="filter-chip" type="button" data-filter="incomplete" aria-pressed="false">未完了</button>
+            <button class="filter-chip" type="button" data-filter="completed" aria-pressed="false">完了済み</button>
+          </div>
+
+          <details class="filter-details" id="filter-details">
+            <summary>カテゴリー・優先度・並び順</summary>
+            <div class="filter-fields">
+              <label>
+                <span>カテゴリー</span>
+                <select id="category-filter">
+                  <option value="all">すべて</option>
+                  <option value="宿題">宿題</option>
+                  <option value="提出物">提出物</option>
+                  <option value="テスト">テスト</option>
+                  <option value="学校">学校</option>
+                  <option value="部活">部活</option>
+                  <option value="個人">個人</option>
+                  <option value="その他">その他</option>
+                </select>
+              </label>
+              <label>
+                <span>優先度</span>
+                <select id="priority-filter">
+                  <option value="all">すべて</option>
+                  <option value="high">高</option>
+                  <option value="medium">中</option>
+                  <option value="low">低</option>
+                </select>
+              </label>
+              <label class="sort-field">
+                <span>並び順</span>
+                <select id="sort-select">
+                  <option value="due-asc">締切が近い順</option>
+                  <option value="due-desc">締切が遠い順</option>
+                  <option value="priority">優先度が高い順</option>
+                  <option value="created-desc">作成が新しい順</option>
+                  <option value="created-asc">作成が古い順</option>
+                </select>
+              </label>
+            </div>
+          </details>
+
+          <div class="task-list" id="task-list" aria-live="polite"></div>
+
+          <div class="empty-state" id="empty-state" hidden>
+            <div class="empty-illustration" aria-hidden="true"><span>✓</span></div>
+            <h3 id="empty-title">ToDoはありません</h3>
+            <p id="empty-description">右下の＋ボタンから新しいToDoを追加できます。</p>
+            <button class="secondary-button" id="empty-add-button" type="button">ToDoを追加</button>
+          </div>
+        </section>
+      </section>
+
+      <section class="settings-view" id="settings-view" aria-labelledby="settings-title" hidden>
+        <div class="section-heading settings-heading">
+          <div>
+            <p class="section-kicker">PREFERENCES</p>
+            <h2 id="settings-title">設定</h2>
+          </div>
+        </div>
+
+        <section class="settings-card" aria-labelledby="theme-title">
+          <div class="settings-card-heading">
+            <span class="settings-card-icon" aria-hidden="true">◐</span>
+            <div><h3 id="theme-title">テーマ</h3><p>画面の見た目を選択します</p></div>
+          </div>
+          <div class="segmented-control" id="theme-options" role="radiogroup" aria-label="テーマ">
+            <button type="button" role="radio" data-theme-choice="system" aria-checked="true">自動</button>
+            <button type="button" role="radio" data-theme-choice="light" aria-checked="false">明るい</button>
+            <button type="button" role="radio" data-theme-choice="dark" aria-checked="false">暗い</button>
+          </div>
+        </section>
+
+        <section class="settings-card" aria-labelledby="backup-title">
+          <div class="settings-card-heading">
+            <span class="settings-card-icon" aria-hidden="true">⇅</span>
+            <div><h3 id="backup-title">バックアップ</h3><p>JSON形式で保存・復元できます</p></div>
+          </div>
+          <div class="settings-actions">
+            <button class="settings-action" id="export-button" type="button">
+              <span aria-hidden="true">↓</span><span><strong>JSONを書き出す</strong><small>現在のデータを保存</small></span><b aria-hidden="true">›</b>
+            </button>
+            <button class="settings-action" id="import-button" type="button">
+              <span aria-hidden="true">↑</span><span><strong>JSONを読み込む</strong><small>バックアップから復元</small></span><b aria-hidden="true">›</b>
+            </button>
+            <input id="import-file-input" type="file" accept="application/json,.json" hidden>
+          </div>
+        </section>
+
+        <section class="settings-card" aria-labelledby="data-title">
+          <div class="settings-card-heading">
+            <span class="settings-card-icon" aria-hidden="true">▣</span>
+            <div><h3 id="data-title">データ管理</h3><p id="storage-summary">保存済み 0件</p></div>
+          </div>
+          <div class="settings-actions">
+            <button class="settings-action" id="delete-completed-button" type="button">
+              <span aria-hidden="true">✓</span><span><strong>完了済みを一括削除</strong><small id="completed-delete-summary">対象 0件</small></span><b aria-hidden="true">›</b>
+            </button>
+            <button class="settings-action danger-action" id="delete-all-button" type="button">
+              <span aria-hidden="true">!</span><span><strong>全データを削除</strong><small>この操作は慎重に行ってください</small></span><b aria-hidden="true">›</b>
+            </button>
+          </div>
+        </section>
+
+        <section class="settings-card about-card" aria-labelledby="about-title">
+          <div class="settings-card-heading">
+            <span class="settings-card-icon" aria-hidden="true">i</span>
+            <div><h3 id="about-title">このアプリについて</h3><p>My ToDo version 1.0</p></div>
+          </div>
+          <p>データはこの端末のブラウザ内だけに保存され、外部へ送信されません。定期的なバックアップをおすすめします。</p>
+          <p class="offline-status" id="offline-status"><span aria-hidden="true">●</span> オフライン対応を確認中</p>
+        </section>
+      </section>
+    </main>
+  </div>
+
+  <button class="fab" id="add-button" type="button" aria-label="新しいToDoを追加">
+    <span aria-hidden="true">＋</span>
+  </button>
+
+  <nav class="bottom-nav" aria-label="メインナビゲーション">
+    <button class="nav-item is-active" type="button" data-nav="list" aria-current="page">
+      <span aria-hidden="true">☷</span><small>一覧</small>
+    </button>
+    <button class="nav-item" type="button" data-nav="today">
+      <span aria-hidden="true">▢</span><small>今日</small>
+    </button>
+    <button class="nav-item" type="button" data-nav="completed">
+      <span aria-hidden="true">✓</span><small>完了済み</small>
+    </button>
+    <button class="nav-item" type="button" data-nav="settings">
+      <span aria-hidden="true">⚙</span><small>設定</small>
+    </button>
+  </nav>
+
+  <dialog class="task-dialog" id="task-dialog" aria-labelledby="dialog-title">
+    <form id="task-form" novalidate>
+      <div class="dialog-handle" aria-hidden="true"></div>
+      <header class="dialog-header">
+        <button class="text-button" id="cancel-task-button" type="button">キャンセル</button>
+        <h2 id="dialog-title">ToDoを追加</h2>
+        <button class="text-button save-text-button" type="submit">保存</button>
+      </header>
+
+      <div class="dialog-body">
+        <input id="task-id" type="hidden">
+        <div class="field-group">
+          <label for="title-input">タイトル <span class="required-label">必須</span></label>
+          <input id="title-input" name="title" type="text" maxlength="120" placeholder="例：数学のワークを提出する" autocomplete="off" required aria-describedby="title-error">
+          <p class="field-error" id="title-error" role="alert"></p>
+        </div>
+
+        <div class="field-group">
+          <label for="details-input">詳細メモ <span class="optional-label">任意</span></label>
+          <textarea id="details-input" name="details" rows="4" maxlength="2000" placeholder="ページ数や持ち物など"></textarea>
+        </div>
+
+        <fieldset class="field-group">
+          <legend>締切 <span class="optional-label">任意</span></legend>
+          <div class="date-time-grid">
+            <label><span>日付</span><input id="due-date-input" name="dueDate" type="date"></label>
+            <label><span>時刻</span><input id="due-time-input" name="dueTime" type="time" disabled></label>
+          </div>
+          <p class="field-hint" id="time-field-hint">締切日を選ぶと時刻も設定できます。</p>
+        </fieldset>
+
+        <div class="field-row">
+          <div class="field-group">
+            <label for="category-input">カテゴリー</label>
+            <select id="category-input" name="category">
+              <option value="宿題">宿題</option>
+              <option value="提出物">提出物</option>
+              <option value="テスト">テスト</option>
+              <option value="学校">学校</option>
+              <option value="部活">部活</option>
+              <option value="個人">個人</option>
+              <option value="その他">その他</option>
+            </select>
+          </div>
+          <div class="field-group">
+            <label for="priority-input">優先度</label>
+            <select id="priority-input" name="priority">
+              <option value="high">高</option>
+              <option value="medium" selected>中</option>
+              <option value="low">低</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="field-group">
+          <label for="repeat-input">繰り返し</label>
+          <select id="repeat-input" name="repeat">
+            <option value="none">なし</option>
+            <option value="daily">毎日</option>
+            <option value="weekly">毎週</option>
+            <option value="monthly">毎月</option>
+          </select>
+        </div>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog class="confirm-dialog" id="confirm-dialog" aria-labelledby="confirm-title">
+    <form method="dialog">
+      <div class="confirm-icon" aria-hidden="true">!</div>
+      <h2 id="confirm-title">削除しますか？</h2>
+      <p id="confirm-message">この操作を実行します。</p>
+      <div class="confirm-actions">
+        <button class="secondary-button" value="cancel">キャンセル</button>
+        <button class="danger-button" id="confirm-action-button" value="confirm">削除する</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog class="confirm-dialog strong-confirm-dialog" id="strong-confirm-dialog" aria-labelledby="strong-confirm-title">
+    <form id="strong-confirm-form">
+      <div class="confirm-icon" aria-hidden="true">!</div>
+      <h2 id="strong-confirm-title">全データを削除</h2>
+      <p>すべてのToDoが削除されます。続けるには下の欄に「削除」と入力してください。</p>
+      <label for="strong-confirm-input">確認のため入力</label>
+      <input id="strong-confirm-input" type="text" autocomplete="off" placeholder="削除">
+      <p class="field-error" id="strong-confirm-error" role="alert"></p>
+      <div class="confirm-actions">
+        <button class="secondary-button" id="cancel-strong-confirm" type="button">キャンセル</button>
+        <button class="danger-button" type="submit">すべて削除</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div class="toast" id="toast" role="status" aria-live="polite" aria-atomic="true" hidden>
+    <span id="toast-message"></span>
+    <button id="toast-action" type="button" hidden>元に戻す</button>
+  </div>
+
+  <template id="task-card-template">
+    <article class="task-card">
+      <div class="swipe-hint swipe-complete" aria-hidden="true">✓ 完了</div>
+      <div class="swipe-hint swipe-delete" aria-hidden="true">削除 ×</div>
+      <div class="task-card-inner">
+        <button class="complete-button" type="button" aria-label="完了にする"><span aria-hidden="true">✓</span></button>
+        <div class="task-content">
+          <div class="task-meta-row">
+            <span class="category-badge"></span>
+            <span class="priority-badge"></span>
+            <span class="repeat-badge" hidden></span>
+          </div>
+          <h3 class="task-title"></h3>
+          <p class="task-details" hidden></p>
+          <p class="due-status"></p>
+        </div>
+        <button class="more-button" type="button" aria-label="操作メニューを開く" aria-expanded="false">•••</button>
+        <div class="task-menu" hidden>
+          <button type="button" data-action="edit"><span aria-hidden="true">✎</span>編集</button>
+          <button type="button" data-action="delete" class="menu-delete"><span aria-hidden="true">×</span>削除</button>
+        </div>
+      </div>
+    </article>
+  </template>
+
+  <script src="script.js?v=3" defer></script>
+</body>
+</html>
